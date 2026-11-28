@@ -18,14 +18,12 @@ public interface AlbumRepository extends JpaRepository<AlbumModel, Long> {
 
     List<AlbumModel> findByTituloContainingIgnoreCaseAndGenero(String titulo, Genero genero);
 
-    // Discografia completa de um artista específico (navega pelo Set<ArtistaModel> artista)
     @Query("SELECT a FROM AlbumModel a JOIN a.artista art WHERE art.id = :artistaId ORDER BY a.titulo ASC")
     List<AlbumModel> findAllByArtistaId(@Param("artistaId") Long artistaId);
 
 
     long countByGenero(Genero genero);
 
-    // Identifica álbuns "incompletos" que ainda não possuem nenhuma edição cadastrada
     @Query("SELECT a FROM AlbumModel a WHERE a.edicoes IS EMPTY")
     List<AlbumModel> findAlbunsSemEdicao();
 }

@@ -18,7 +18,6 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
 
-    // Injeção de dependência via construtor (melhor prática no Spring)
     public UsuarioService(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
     }
@@ -32,7 +31,6 @@ public class UsuarioService {
             throw new IllegalArgumentException("Este nome de usuário já está em uso.");
         }
 
-        // Gera hash MD5/SHA simples nativo do Spring para não salvar senha em texto puro
         String senhaHash = DigestUtils.md5DigestAsHex(dto.senha().getBytes(StandardCharsets.UTF_8));
 
         UsuarioModel novoUsuario = new UsuarioModel(
@@ -47,7 +45,7 @@ public class UsuarioService {
                 dto.pais(),
                 dto.telefones()
         );
-        // Todo novo cadastro nasce obrigatoriamente como USUARIO comum
+
         novoUsuario.setRole(Role.USUARIO);
 
         UsuarioModel salvo = usuarioRepository.save(novoUsuario);
@@ -65,7 +63,6 @@ public class UsuarioService {
             throw new IllegalArgumentException("E-mail ou senha inválidos.");
         }
 
-        // Retorna o DTO (com id e role, mas sem a senha) para o frontend manter a sessão
         return new UsuarioResponseDTO(usuario);
     }
 
