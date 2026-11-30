@@ -48,6 +48,13 @@ public class AlbumService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<AlbumResponseDTO> listarTodos() {
+        return albumRepository.findAll().stream()
+                .map(AlbumResponseDTO::new)
+                .toList();
+    }
+
     @Transactional
     public void deletarDuplicidade(Long albumId, Long usuarioAdminId) {
         UsuarioModel solicitante = usuarioRepository.findById(usuarioAdminId)

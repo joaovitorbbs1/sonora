@@ -33,6 +33,11 @@ public class AlbumController {
         return ResponseEntity.ok(albumService.buscarPorGenero(genero));
     }
 
+    @GetMapping
+    public ResponseEntity<List<AlbumResponseDTO>> listarTodos() {
+        return ResponseEntity.ok(albumService.listarTodos());
+    }
+
     @GetMapping("/generos")
     public ResponseEntity<List<Map< String, String>>> listarGeneros() {
         var generos = Arrays.stream(Genero.values())

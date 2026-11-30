@@ -1,13 +1,18 @@
 package br.edu.ifpe.sonora.service;
 
+import br.edu.ifpe.sonora.dto.AlbumResponseDTO;
+import br.edu.ifpe.sonora.dto.ColecaoResponseDTO;
+import br.edu.ifpe.sonora.dto.DashboardResponseDTO;
 import br.edu.ifpe.sonora.model.Genero;
 import br.edu.ifpe.sonora.model.Visibilidade;
-import br.edu.ifpe.sonora.dto.DashboardResponseDTO;
 import br.edu.ifpe.sonora.repository.*;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -18,40 +23,63 @@ public class DashboardService {
     private final UsuarioRepository usuarioRepository;
     private final ColecaoRepository colecaoRepository;
     private final EdicaoRepository edicaoRepository;
+    private final FaixaRepository faixaRepository;
 
     public DashboardService(AlbumRepository albumRepository,
                             ArtistaRepository artistaRepository,
                             UsuarioRepository usuarioRepository,
                             ColecaoRepository colecaoRepository,
-                            EdicaoRepository edicaoRepository) {
+                            EdicaoRepository edicaoRepository,
+                            FaixaRepository faixaRepository) {
         this.albumRepository = albumRepository;
         this.artistaRepository = artistaRepository;
         this.usuarioRepository = usuarioRepository;
         this.colecaoRepository = colecaoRepository;
         this.edicaoRepository = edicaoRepository;
+        this.faixaRepository = faixaRepository;
     }
 
     @Transactional(readOnly = true)
-    public DashboardResponseDTO obterEstatisticasGerais() {
+    public DashboardResponseDTO obterDadosGerais() {
         long totalUsuarios = usuarioRepository.count();
         long totalArtistas = artistaRepository.count();
         long totalAlbuns = albumRepository.count();
         long totalEdicoes = edicaoRepository.count();
-        long totalColecoesPublicas = colecaoRepository.countByVisibilidade(Visibilidade.PUBLICA);
+        long totalFaixas = faixaRepository.count();
+        long colecoesPublicas = colecaoRepository.countByVisibilidade(Visibilidade.PUBLICA);
+        long colecoesPrivadas = colecaoRepository.countByVisibilidade(Visibilidade.PRIVADA);
 
-        // Monta um mapa automático com a contagem de álbuns para CADA gênero do Enum Genero
-        Map<Genero, Long> albunsPorGenero = new EnumMap<>(Genero.class);
-        for (Genero genero : Genero.values()) {
-            albunsPorGenero.put(genero, albumRepository.countByGenero(genero));
+        Map<String, Long> albunsPorGenero = new LinkedHashMap<>();
+        for (Genero g : Genero.values()) {
+            long qtd = albumRepository.countByGenero(g);
+            if (qtd > 0) {
+                albunsPorGenero.put(g.getDescricao(), qtd);
+            }
         }
+
+        List<ColecaoResponseDTO> topColecoes = colecaoRepository.findTopColecoesComMaisAlbuns()
+                .stream()
+                .limit(5)
+                .map(ColecaoResponseDTO::new)
+                .toList();
+
+        List<AlbumResponseDTO> ultimosAlbuns = albumRepository
+                .findAll(PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "id")))
+                .stream()
+                .map(AlbumResponseDTO::new)
+                .toList();
 
         return new DashboardResponseDTO(
                 totalUsuarios,
                 totalArtistas,
                 totalAlbuns,
                 totalEdicoes,
-                totalColecoesPublicas,
-                albunsPorGenero
+                totalFaixas,
+                colecoesPublicas,
+                colecoesPrivadas,
+                albunsPorGenero,
+                topColecoes,
+                ultimosAlbuns
         );
     }
 }

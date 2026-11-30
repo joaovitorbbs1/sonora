@@ -1,6 +1,6 @@
 package br.edu.ifpe.sonora.dto;
 
-import br.edu.ifpe.sonora.model.Genero;
+import java.util.List;
 import java.util.Map;
 
 public record DashboardResponseDTO(
@@ -8,6 +8,10 @@ public record DashboardResponseDTO(
         long totalArtistas,
         long totalAlbuns,
         long totalEdicoes,
+        long totalFaixas,
         long totalColecoesPublicas,
-        Map<Genero, Long> albunsPorGenero
+        long totalColecoesPrivadas,
+        Map<String, Long> albunsPorGenero,
+        List<ColecaoResponseDTO> topColecoes,
+        List<AlbumResponseDTO> ultimosAlbunsCadastrados
 ) {}
