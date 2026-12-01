@@ -49,6 +49,7 @@ public class DashboardService {
         long colecoesPublicas = colecaoRepository.countByVisibilidade(Visibilidade.PUBLICA);
         long colecoesPrivadas = colecaoRepository.countByVisibilidade(Visibilidade.PRIVADA);
 
+        // Inclui apenas gêneros que possuem pelo menos 1 álbum cadastrado, usando a descrição formatada
         Map<String, Long> albunsPorGenero = new LinkedHashMap<>();
         for (Genero g : Genero.values()) {
             long qtd = albumRepository.countByGenero(g);

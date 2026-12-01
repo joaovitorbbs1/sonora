@@ -19,6 +19,6 @@ public class DashboardController {
 
     @GetMapping
     public ResponseEntity<DashboardResponseDTO> obterEstatisticas() {
-        return ResponseEntity.ok(dashboardService.obterEstatisticasGerais());
+        return ResponseEntity.ok(dashboardService.obterDadosGerais());
     }
 }
